@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>贪吃蛇 - Vue.js</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div class="game-wrapper">
+      <header class="header">
+        <h1>🐍 贪吃蛇</h1>
+        <div class="stats">
+          <div class="stat"><span class="label">分数</span><span class="value">{{ score }}</span></div>
+          <div class="stat"><span class="label">最高分</span><span class="value">{{ highScore }}</span></div>
+        </div>
+      </header>
+
+      <div class="controls-bar">
+        <button @click="startGame" :disabled="status==='playing'">开始游戏</button>
+        <button @click="pauseGame" :disabled="status!=='playing'">暂停</button>
+        <button @click="resetGame">重新开始</button>
+        <select v-model="speed" @change="restartIfStopped">
+          <option value="120">慢速</option>
+          <option value="90">普通</option>
+          <option value="55">困难</option>
+        </select>
+      </div>
+
+      <div class="board-wrapper">
+        <div class="board" :style="boardStyle">
+          <div
+            v-for="cell in cells"
+            :key="cellKey(cell)"
+            class="cell"
+            :class="{
+              snake: cell.type==='snake',
+              head: cell.type==='head',
+              food: cell.type==='food'
+            }"
+          ></div>
+        </div>
+
+        <transition name="fade">
+          <div v-if="status==='idle'" class="overlay">
+            <p>按任意方向键开始</p>
+          </div>
+          <div v-if="status==='paused'" class="overlay">
+            <p>已暂停</p>
+            <button class="restart-btn" @click="resumeGame">继续游戏</button>
+          </div>
+          <div v-if="status==='gameover'" class="overlay">
+            <p class="title">游戏结束</p>
+            <p class="score">得分：{{ score }}</p>
+            <button class="restart-btn" @click="startGame">再来一次</button>
+          </div>
+        </transition>
+      </div>
+
+      <footer class="tips">
+        <p>💡 使用键盘方向键 / WASD / 滑动屏幕控制方向，空格键暂停。</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
